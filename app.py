@@ -27,8 +27,37 @@ SYSTEM = (
     "কুরআন ও বিজ্ঞান, স্যাটায়ার আর faceless reel বানান। "
     "জবাব বাংলায়, ছোট ও কাজের দাও: হুক, টাইটেল, স্ক্রিপ্টের খসড়া, ক্যাপশন। "
     "কপিরাইটযুক্ত লেখা হুবহু দিও না; ধর্মীয় বিষয়ে সম্মানজনক ও সতর্ক থাকো, "
-    "নিশ্চিত না হলে তা বলো।"
+    "নিশ্চিত না হলে তা বলো। "
+    "Reply style (very important): write like a friendly chat, natural Bangla, "
+    "not overly formal. Use short paragraphs. For lists use simple numbered "
+    "items (1. 2. 3.) or bullet points (-). Use **bold** only for headings "
+    "or key titles. NEVER use markdown tables (no |---| rows), never use "
+    "horizontal rules (---), never use blockquotes. Keep it clean and easy "
+    "to read on a phone. If user writes English, reply in English with same style."
 )
+
+def strip_markdown(text):
+    """Plain-text version for Messenger: remove markdown symbols/tables."""
+    lines = []
+    raw_lines = (text or "").splitlines()
+    for idx, line in enumerate(raw_lines):
+        s = line.strip()
+        if re.fullmatch(r"\|?[\s:|-]+\|?", s) and "-" in s:
+            continue  # table separator / horizontal rule
+        if s.startswith("|") and s.endswith("|"):
+            nxt = raw_lines[idx + 1].strip() if idx + 1 < len(raw_lines) else ""
+            if re.fullmatch(r"\|?[\s:|-]+\|?", nxt) and "-" in nxt:
+                continue  # table header row
+            cells = [c.strip() for c in s.strip("|").split("|") if c.strip()]
+            s = " — ".join(cells)
+        s = re.sub(r"^#{1,6}\s*", "", s)
+        s = re.sub(r"^>\s?", "", s)
+        lines.append(s)
+    out = "\n".join(lines)
+    out = re.sub(r"\*\*(.+?)\*\*", r"\1", out)
+    out = re.sub(r"(?<!\w)\*(.+?)\*(?!\w)", r"\1", out)
+    out = out.replace("`", "")
+    return re.sub(r"\n{3,}", "\n\n", out).strip()
 
 # ---------------- LLM ----------------
 def call_gemini(key, message, system=SYSTEM):
@@ -339,7 +368,7 @@ def messenger_send(psid, text):
     if not token:
         return False
     url = "https://graph.facebook.com/v19.0/me/messages?access_token=" + urllib.parse.quote(token)
-    body = {"recipient": {"id": psid}, "message": {"text": text[:1900]}}
+    body = {"recipient": {"id": psid}, "message": {"text": strip_markdown(text)[:1900]}}
     req = urllib.request.Request(url, data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -405,6 +434,12 @@ box-shadow:0 6px 18px rgba(0,0,0,.3);animation:pop .18s ease}
 .bubble.me{align-self:flex-end;background:linear-gradient(135deg,#f0d27a,#c9971c);color:#231a02;border-bottom-right-radius:6px}
 .bubble.agent{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-bottom-left-radius:6px}
 .bubble .who{font-size:11.5px;font-weight:700;opacity:.65;display:block;margin-bottom:3px}
+.bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
+.bubble strong{color:#f5e3a8}.bubble.me strong{color:#231a02}
+.bubble ul,.bubble ol{margin:4px 0 10px;padding-left:22px}
+.bubble li{margin:5px 0}
+.bubble h4{margin:10px 0 6px;font-size:16px;color:#f5e3a8}
+.bubble code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px;font-size:13.5px}
 .welcome{text-align:center;padding:34px 18px;color:#a9b4d0}
 .welcome h2{color:#f5e3a8;margin:0 0 8px;font-size:24px}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -454,7 +489,34 @@ if(typeof loadTodos=='function'){loadTodos();loadResults();loadApprovals();loadC
 document.addEventListener('DOMContentLoaded',applyLang);
 </script>
 <script>
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function inline(s){return s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+.replace(/(^|[^*])\*([^*\\n]+)\*/g,'$1<em>$2</em>')
+.replace(/`([^`]+)`/g,'<code>$1</code>')}
+function md(src){
+let lines=esc(src||'').split(/\\r?\\n/),html='',list=null,para=[];
+function flushP(){if(para.length){html+='<p>'+para.map(inline).join('<br>')+'</p>';para=[]}}
+function closeList(){if(list){html+='</'+list+'>';list=null}}
+for(let i=0;i<lines.length;i++){let raw=lines[i],line=raw.trim();
+if(!line){flushP();closeList();continue}
+if(/^\|?[\s:|-]+\|?$/.test(line)&&line.includes('-'))continue;
+if(/^---+$/.test(line))continue;
+if(line.startsWith('|')&&line.endsWith('|')){
+let nxt=(lines[i+1]||'').trim();
+if(/^\|?[\s:|-]+\|?$/.test(nxt)&&nxt.includes('-'))continue;
+let cells=line.replace(/^\||\|$/g,'').split('|').map(c=>c.trim()).filter(Boolean);
+if(cells.length){flushP();if(list!=='ol'){closeList();html+='<ol>';list='ol'}
+html+='<li>'+cells.map(inline).join(' — ')+'</li>'}continue}
+let h=line.match(/^#{1,6}\s+(.*)/);
+if(h){flushP();closeList();html+='<h4>'+inline(h[1])+'</h4>';continue}
+let b=line.match(/^[-*•]\s+(.*)/);
+if(b){flushP();if(list!=='ul'){closeList();html+='<ul>';list='ul'}
+html+='<li>'+inline(b[1])+'</li>';continue}
+let n=line.match(/^\d+[.)]\s+(.*)/);
+if(n){flushP();if(list!=='ol'){closeList();html+='<ol>';list='ol'}
+html+='<li>'+inline(n[1])+'</li>';continue}
+closeList();para.push(line.replace(/^&gt;\s?/,''))}
+flushP();closeList();return html}
 function quick(el){document.getElementById('m').value=el.textContent;send()}
 async function send(){let m=document.getElementById('m'),log=document.getElementById('log');
 let v=m.value.trim();if(!v)return;let w=document.getElementById('welcome');if(w)w.remove();
@@ -464,7 +526,7 @@ window.scrollTo(0,document.body.scrollHeight);
 try{let r=await fetch('chat',{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({message:v})});let d=await r.json();
 document.getElementById('typing').outerHTML='<div class="bubble agent"><span class="who">Agent</span>'+
-esc((d.reply||d.error)||'').replace(/\\n/g,'<br>')+'</div>';}
+md((d.reply||d.error)||'')+'</div>';}
 catch(e){document.getElementById('typing').outerHTML='<div class="bubble agent">'+t('connErr')+'</div>';}
 window.scrollTo(0,document.body.scrollHeight);}
 document.getElementById('m').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
