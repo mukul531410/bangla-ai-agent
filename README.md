@@ -91,7 +91,7 @@ python3 app.py
 | `GEMINI_API_KEY` | ঐচ্ছিক | Gemini ফ্রি API key — থাকলে প্রধান, Groq fallback |
 | `GROQ_MODEL` | ঐচ্ছিক | Groq model নাম (default কোডে দেওয়া আছে) |
 | `AUTOMATION_TOKEN` | হ্যাঁ (automation-এর জন্য) | `/run-automations` endpoint-এর গোপন token — লম্বা random লেখা দিন |
-| `AGENT_TOKEN` | ঐচ্ছিক | প্যানেলের পাসওয়ার্ড — সেট করলে প্যানেল খুলতে লাগবে |
+| `AGENT_TOKEN` | **জোরালোভাবে সুপারিশ করা** | প্যানেলের পাসওয়ার্ড — সেট না করলে যে কেউ panel খুলতে পারবে; public deployment-এ অবশ্যই সেট করুন |
 | `MESSENGER_PAGE_TOKEN` | Messenger-এর জন্য | Facebook Page access token |
 | `MESSENGER_VERIFY_TOKEN` | Messenger-এর জন্য | Webhook verify token (নিজে বানানো যেকোনো গোপন লেখা) |
 | `GOOGLE_CLIENT_ID` | Google-এর জন্য | Google OAuth client ID |
@@ -161,7 +161,7 @@ Scopes: Calendar (meeting দেখা/তৈরি), Gmail readonly (inbox প�
 
 - **API key, token, পাসওয়ার্ড কখনো repo-তে commit করবেন না** — শুধু সার্ভারের environment variable-এ রাখুন
 - `.gitignore`-এ `.env` ও `agent.db` দেওয়া আছে, তবু commit-এর আগে চেক করুন
-- প্যানেল public রাখতে না চাইলে `AGENT_TOKEN` সেট করুন
+- **Panel password-protected রাখুন:** `AGENT_TOKEN` সেট করুন — না করলে panel-এর লিংক জানলেই যে কেউ to-do, CV, results ও approval queue দেখতে পারবে। Panel-এর live link কখনো public post-এ শেয়ার করবেন না
 - `AUTOMATION_TOKEN` লম্বা ও random রাখুন
 - Email সবসময় approval-এর পর পাঠায় — auto-send নেই
 - CV ও to-do ডাটা আপনার নিজের সার্ভারের SQLite-এ থাকে, বাইরে যায় না (শুধু AI উত্তরের জন্য লেখা API-তে যায়)
@@ -184,6 +184,7 @@ MIT — ফ্রি ব্যবহার, বদল ও বিতরণ কর
 
 - **GitHub repo:** https://github.com/mukul531410/bangla-ai-agent — কোড নিন, issue খুলুন, আর ভালো লাগলে ⭐ Star দিন / Get the code, open an issue, and please ⭐ Star the repo if you find it useful
 - **Live demo chatbot / লাইভ ডেমো চ্যাটবট:** https://agent.wpserviceshub.com/ — নিজে চেষ্টা করে দেখুন / Try the chatbot live
-- **Automation panel / অটোমেশন প্যানেল:** https://agent.wpserviceshub.com/panel — to-do, job search, CV + cover letter ও approval queue-এর ডেমো / Demo of the to-do list, job search, CV + cover letter, and approval queue
+
+> 🔒 Automation panel-এর live link নিরাপত্তার কারণে public করা হয়নি — panel password-protected (`AGENT_TOKEN`)। নিজের deployment-এ অবশ্যই `AGENT_TOKEN` সেট করে panel-এ পাসওয়ার্ড বসান, যাতে শুধু আপনিই ঢুকতে পারেন। / The live automation panel link is not public for security — the panel is password-protected (`AGENT_TOKEN`). On your own deployment, always set `AGENT_TOKEN` so only you can open the panel.
 
 প্রশ্ন, সমস্যা বা নতুন feature-এর idea থাকলে GitHub repo-তে issue খুলুন। / For questions, problems, or feature ideas, please open an issue on the GitHub repo.
