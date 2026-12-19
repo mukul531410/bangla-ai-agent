@@ -177,3 +177,13 @@ Scopes: Calendar (meeting দেখা/তৈরি), Gmail readonly (inbox প�
 ## 📜 License
 
 MIT — ফ্রি ব্যবহার, বদল ও বিতরণ করা যাবে। বিস্তারিত `LICENSE` ফাইলে।
+
+---
+
+## 📬 Contact / যোগাযোগ
+
+- **GitHub repo:** https://github.com/mukul531410/bangla-ai-agent — কোড নিন, issue খুলুন, আর ভালো লাগলে ⭐ Star দিন / Get the code, open an issue, and please ⭐ Star the repo if you find it useful
+- **Live demo chatbot / লাইভ ডেমো চ্যাটবট:** https://agent.wpserviceshub.com/ — নিজে চেষ্টা করে দেখুন / Try the chatbot live
+- **Automation panel / অটোমেশন প্যানেল:** https://agent.wpserviceshub.com/panel — to-do, job search, CV + cover letter ও approval queue-এর ডেমো / Demo of the to-do list, job search, CV + cover letter, and approval queue
+
+প্রশ্ন, সমস্যা বা নতুন feature-এর idea থাকলে GitHub repo-তে issue খুলুন। / For questions, problems, or feature ideas, please open an issue on the GitHub repo.
